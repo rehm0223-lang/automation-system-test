@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
+using System.Text.Json;
 using IndustrialApi.Messaging;
 
 namespace IndustrialApi.Controllers;
@@ -16,13 +16,11 @@ public class EventsController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult ReceiveEvent([FromBody] object data)
+    public IActionResult ReceiveEvent([FromBody] JsonElement data)
     {
-        Console.WriteLine("========== EVENT RECEIVED ==========");
-
         try
         {
-            var json = JsonConvert.SerializeObject(data);
+            var json = data.GetRawText();
 
             Console.WriteLine($"Received: {json}");
 
@@ -37,8 +35,7 @@ public class EventsController : ControllerBase
         }
         catch (Exception ex)
         {
-            Console.WriteLine("ERROR:");
-            Console.WriteLine(ex.ToString());
+            Console.WriteLine(ex);
 
             return StatusCode(500, ex.Message);
         }
